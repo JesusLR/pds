@@ -15,9 +15,26 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        User::factory()->create([
+        $this->call(RolesSeeder::class);
+        $this->call(TestingDataSeeder::class);
+
+        $defaultRole = array_key_first(User::availableRoles()) ?? 'admin';
+
+        $testUser = User::query()->firstOrCreate(
+            ['email' => 'test@example.com'],
+            [
+                'name' => 'Test User',
+                'password' => 'password',
+                'email_verified_at' => now(),
+                'role' => $defaultRole,
+            ],
+        );
+
+        $testUser->update([
             'name' => 'Test User',
-            'email' => 'test@example.com',
+            'role' => $defaultRole,
         ]);
+
+        $this->call(RoleUsersSeeder::class);
     }
 }
